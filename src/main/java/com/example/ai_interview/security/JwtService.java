@@ -2,6 +2,7 @@ package com.example.ai_interview.security;
 
 import com.example.ai_interview.common.ApiException;
 import com.example.ai_interview.config.AppProperties;
+import com.example.ai_interview.entity.UserRole;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,11 +42,12 @@ public class JwtService {
     }
 
     /** 签发 token */
-    public String issue(Long userId, String email) {
+    public String issue(Long userId, String email, UserRole role) {
         long now = Instant.now().getEpochSecond();
         Map<String, Object> claims = new LinkedHashMap<>();
         claims.put("sub", email);
         claims.put("uid", userId);
+        claims.put("role", (role == null ? UserRole.USER : role).getValue());
         claims.put("iat", now);
         claims.put("exp", now + expiration.toSeconds());
 
@@ -54,6 +56,11 @@ public class JwtService {
         String signingInput = header + "." + payload;
         String signature = b64(hmacSha256(signingInput.getBytes(StandardCharsets.UTF_8)));
         return signingInput + "." + signature;
+    }
+
+    /** 兼容旧签名：默认按普通用户签发 */
+    public String issue(Long userId, String email) {
+        return issue(userId, email, UserRole.USER);
     }
 
     /** 校验 token 并解析出用户；无效/过期抛 401 */
@@ -89,7 +96,13 @@ public class JwtService {
         if (uid <= 0 || email.isEmpty()) {
             throw ApiException.unauthorized("无效的 token");
         }
-        return new LoginUser(uid, email);
+        UserRole role;
+        try {
+            role = UserRole.from(claims.path("role").asString(UserRole.USER.getValue()));
+        } catch (IllegalArgumentException e) {
+            role = UserRole.USER;
+        }
+        return new LoginUser(uid, email, role);
     }
 
     private byte[] hmacSha256(byte[] data) {

@@ -74,6 +74,21 @@
 			<artifactId>spring-boot-starter-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- 阿里云核心 SDK -->
+		<dependency>
+			<groupId>com.aliyun</groupId>
+			<artifactId>aliyun-java-sdk-core</artifactId>
+			<version>4.6.4</version> <!-- 建议使用最新稳定版 -->
+		</dependency>
+
+		<!-- JSON 解析库 (也可使用 Jackson/Gson) -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>fastjson</artifactId>
+			<version>1.2.83</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>

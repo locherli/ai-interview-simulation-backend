@@ -1,5 +1,7 @@
 package com.example.ai_interview.security;
 
-/** 已认证用户主体（从 JWT 解析，不查库） */
-public record LoginUser(Long id, String email) {
+import com.example.ai_interview.entity.UserRole;
+
+/** 已认证用户主体 */
+public record LoginUser(Long id, String email, UserRole role) {
 }

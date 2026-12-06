@@ -21,6 +21,6 @@ public class UserService {
     public UserDto me(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("用户不存在"));
-        return new UserDto(user.getId(), user.getEmail(), user.getCreatedAt());
+        return new UserDto(user.getId(), user.getEmail(), user.getRole().getValue(), user.getCreatedAt());
     }
 }
